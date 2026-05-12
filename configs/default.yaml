@@ -1,0 +1,26 @@
+# Default config — consumed by src/training/train.py and src/training/evaluate.py.
+# Copy and override per experiment. Do not put secrets here.
+
+data:
+  root: data/raw/FRED
+  split_train: train
+  split_test: test
+  use_rgb_boxes: true
+  image_size: [640, 640]
+
+model:
+  name: baseline                 # one of: baseline, hybrid_early, hybrid_mid, hybrid_late
+  weights: runs/baseline/weights/best.pt
+  confidence: 0.25
+  iou: 0.5
+
+training:
+  epochs: 50
+  batch_size: 16
+  lr: 0.001
+  optimiser: adamw
+  device: auto                   # auto | cpu | cuda:0
+
+logging:
+  output_dir: runs
+  experiment_name: baseline

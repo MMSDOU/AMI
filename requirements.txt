@@ -1,0 +1,39 @@
+# Pinned to Python 3.13 — use `py -3.13 -m venv .venv` to create the env.
+# Single-command install:  pip install -r requirements.txt
+# CPU-only fallback: replace the +cu124 wheels below with bare versions
+# (torch==2.6.0, torchvision==0.21.0) — no extra index needed in that case.
+
+# PyTorch wheels for CUDA 12.4 live on the PyTorch index; resolver also
+# checks PyPI for everything else (numpy, ultralytics, …).
+--extra-index-url https://download.pytorch.org/whl/cu124
+
+# Core
+numpy==2.2.1
+pandas==2.2.3
+pyyaml==6.0.2
+tqdm==4.67.1
+pillow==11.1.0
+opencv-python==4.10.0.84
+
+# Deep learning — CUDA 12.4 build. Compatible with any NVIDIA CUDA 12.x GPU.
+torch==2.6.0+cu124
+torchvision==0.21.0+cu124
+
+# Detection (baseline)
+ultralytics==8.4.45
+
+# Event data
+h5py==3.12.1
+
+# Web app — plain FastAPI + HTML form (no Streamlit/Gradio: both crashed
+# silently on Python 3.13 + Windows after rendering the first detection).
+fastapi==0.136.1
+uvicorn==0.46.0
+python-multipart==0.0.27
+
+# Evaluation — torchmetrics gives us COCO-style mAP without a C compiler
+torchmetrics[detection]==1.6.0
+
+# Dev / test
+pytest==8.3.4
+ruff==0.8.4

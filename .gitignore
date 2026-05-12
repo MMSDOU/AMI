@@ -1,0 +1,83 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Project data — never commit FRED dataset itself
+data/raw/
+data/processed/
+data/external/
+*.hdf5
+*.h5
+*.zip
+*.npy
+*.npz
+
+# Block video/weight files by default…
+*.mp4
+*.avi
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+# …but explicitly INCLUDE the four files the Docker build depends on:
+#   - both trained YOLO weights (RGB + Event final models)
+#   - both webapp demo input videos (RGB.mp4 + Event.mp4 sync pair)
+#
+# Negation rules need each parent directory to be un-ignored too.
+!runs/
+!runs/detect/
+!runs/detect/runs/
+!runs/detect/runs/detect/
+!runs/detect/runs/detect/baseline_v3-2/
+!runs/detect/runs/detect/baseline_v3-2/**
+!runs/detect/runs/detect/baseline_event_v1-2/
+!runs/detect/runs/detect/baseline_event_v1-2/**
+!docs/demo_inputs/
+!docs/demo_inputs/*.mp4
+
+# Block all OTHER training runs (keep only the two -2 folders the Docker
+# image needs). The negations above re-include only those two.
+runs/detect/runs/baseline_smoke/
+runs/detect/runs/baseline_v1/
+runs/detect/runs/detect/baseline_v2*/
+runs/detect/runs/detect/baseline_v3/
+runs/detect/runs/detect/baseline_event_v1/
+
+# Logs / experiment tracking caches
+logs/
+wandb/
+mlruns/
+outputs/
+*.log
+
+# Webapp runtime upload/output cache — recreated on each run
+app/_outputs/
+
+# Backup folder (local-only)
+backup/
+
+# Docker / env files
+.env

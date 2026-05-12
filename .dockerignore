@@ -1,0 +1,54 @@
+# Keep the build context small and skip anything that shouldn't end up in
+# the image. Anything matched here is invisible to `docker build`.
+
+# Local Python venv (huge — ~5 GB on Windows)
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local IDE / OS junk
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Git history
+.git/
+.gitignore
+.gitattributes
+
+# Tests & dev tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+notebooks/
+
+# Raw / processed dataset — too big and not needed at runtime
+data/raw/
+data/processed/
+
+# Training artefacts — only the two .pt weights we COPY explicitly are needed
+runs/
+!runs/detect/runs/detect/baseline_v3-2/weights/best.pt
+!runs/detect/runs/detect/baseline_event_v1-2/weights/best.pt
+
+# Webapp's runtime upload/output cache
+app/_outputs/
+
+# Backups
+backup/
+
+# Build outputs and big media we don't need in the container
+docs/demo_seq*.mp4
+docs/verify_detection_*.png
+docs/results/
+
+# Misc large files that may live in the project root
+*.zip
+*.tar
+*.tar.gz

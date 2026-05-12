@@ -1,0 +1,20 @@
+# Hybrid Vision web UI — single service.
+#
+# The image is self-contained: trained model weights and demo input videos
+# are baked in at build time, so no host-side data is required to run the
+# demo end-to-end. Run with:
+#
+#     docker compose up --build
+#
+# Then open http://localhost:8000 in your browser.
+
+services:
+  app:
+    build: .
+    image: hybrid-vision:phase4
+    container_name: hybrid-vision
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    # Uploads and detection outputs are written to /app/app/_outputs inside
+    # the container. They are recreated on each run; no host mount needed.
