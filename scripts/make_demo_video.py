@@ -1,9 +1,9 @@
 """Generate a side-by-side demo video from a FRED test sequence.
 
 Produces a video with three panels:
-  Left  — RGB frame with RGB-model detections  (red boxes)
-  Middle — Event frame with Event-model detections  (cyan boxes)
-  Right  — RGB frame with Fusion detections  (green boxes)
+  Left : RGB frame with RGB-model detections  (red boxes)
+  Middle: Event frame with Event-model detections  (cyan boxes)
+  Right : RGB frame with Fusion detections  (green boxes)
 
 Usage
 -----

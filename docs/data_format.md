@@ -2,8 +2,8 @@
 
 This document covers two distinct surfaces:
 
-1. **FRED dataset layout** — what the training pipeline reads off disk.
-2. **Web app input format** — what the FastAPI demo accepts via file upload.
+1. **FRED dataset layout**: what the training pipeline reads off disk.
+2. **Web app input format**: what the FastAPI demo accepts via file upload.
 
 ---
 
@@ -40,16 +40,16 @@ FRED/
 └── tracks.txt
 ```
 
-### Filename conventions — **important sorting gotcha**
+### Filename conventions: **important sorting gotcha**
 
 | Modality | Pattern | Sortable as |
 |---|---|---|
-| RGB | `Video_<seq>_HH_MM_SS.uuuuuu.jpg` | Yes — alphabetic sort = time order |
-| Event | `Video_<seq>_frame_<microseconds>.png` | **NO** — must sort numerically |
+| RGB | `Video_<seq>_HH_MM_SS.uuuuuu.jpg` | Yes: alphabetic sort = time order |
+| Event | `Video_<seq>_frame_<microseconds>.png` | **NO**: must sort numerically |
 
 The event filenames embed a microsecond integer that has **variable digit
 count** (e.g. `33333`, `999990`, `100032333`). Sorted alphabetically,
-`100032333` comes *before* `99999000` because `'1' < '9'` lexicographically —
+`100032333` comes *before* `99999000` because `'1' < '9'` lexicographically:
 which means frame 100 seconds into the recording appears earlier than frame
 99 seconds. This wrecks any frame pairing done by sort-order index.
 
@@ -96,7 +96,7 @@ This is encoded in `scripts/build_dataset.py`.
 ### Raw event stream
 
 `Event/events.raw` is the Prophesee event stream (asynchronous events with
-`(t, x, y, polarity)` tuples). We **do not currently use it** — decoding
+`(t, x, y, polarity)` tuples). We **do not currently use it**: decoding
 requires the Prophesee Metavision SDK which isn't pip-installable and would
 bloat the Docker image. The pre-rendered `Event/Frames/` PNGs are used
 throughout instead. Per the project description, working from event frames
@@ -113,13 +113,13 @@ files** uploaded together: one RGB, one Event.
 
 | Property | Requirement |
 |----------|------------|
-| Container | `.mp4` (any codec — re-encoded to H.264 in place after upload) |
+| Container | `.mp4` (any codec: re-encoded to H.264 in place after upload) |
 | RGB content | Standard 3-channel colour video |
 | Event content | Pre-rendered event frames as a video (drone motion shows as bright pixels on dark background) |
 | FPS | Both files must have the **same fps** |
 | Frame count | Both files must have the **same frame count** |
 | Time axis | Frame *i* in `RGB.mp4` must correspond to frame *i* in `Event.mp4` at the *same absolute moment* in the recording |
-| Resolution | Any — internally resized to 640 px wide; aspect ratio preserved |
+| Resolution | Any: internally resized to 640 px wide; aspect ratio preserved |
 | Duration | Any |
 
 ### Why H.264 re-encoding
@@ -128,7 +128,7 @@ Browsers (Chrome, Edge, Firefox) only reliably play H.264 (`avc1`) inside an
 MP4 container. OpenCV's default `cv2.VideoWriter_fourcc(*"mp4v")` produces
 MPEG-4 Part 2 streams that browsers refuse to play. The web app calls
 `ffmpeg -c:v libx264 -pix_fmt yuv420p -movflags +faststart` on every uploaded
-input and on the detection output before serving them — see
+input and on the detection output before serving them: see
 `src/utils/video_encoder.py`.
 
 ### How to build a compliant pair from a FRED sequence
@@ -139,7 +139,7 @@ input and on the detection output before serving them — see
 
 Writes `docs/demo_inputs/RGB_seq101.mp4` and `docs/demo_inputs/Event_seq101.mp4`.
 Both videos have identical frame count, identical fps, and identical time
-axis — frame *i* in either is the same physical moment.
+axis: frame *i* in either is the same physical moment.
 
 These two files are baked into the Docker image and listed as
 *"Pre-built demo videos"* on the web UI homepage.
@@ -154,7 +154,7 @@ end if the two streams weren't time-aligned to begin with.
 
 The web app returns:
 - The two re-encoded input videos (RGB, Event).
-- A third **detection output** video — the chosen modality's frames with
+- A third **detection output** video: the chosen modality's frames with
   drawn bounding boxes (red = RGB-model boxes, cyan = event-model boxes,
   green = late-fusion boxes; the colour depends on the selected mode).
 - A processing summary (frame count, elapsed time, detection counts per

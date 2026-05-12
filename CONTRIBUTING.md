@@ -13,7 +13,7 @@ can join with minimal handover.
    pip install -r requirements.txt
    ```
    `requirements.txt` includes the PyTorch CUDA 12.4 index, so the GPU
-   torch wheel is fetched automatically — no separate `pip install torch`.
+   torch wheel is fetched automatically: no separate `pip install torch`.
    > **VS Code:** after creating the venv, press `Ctrl+Shift+P` → "Python: Select Interpreter"
    > and choose the `.venv\Scripts\python.exe` entry so IntelliSense resolves correctly.
 
@@ -25,7 +25,7 @@ can join with minimal handover.
    ```
    Junctions take zero disk space, don't need admin, and remove cleanly with
    `rmdir data\raw\FRED` (deletes the link only, not the data).
-3. Read [`docs/project_plan.md`](docs/project_plan.md) front to back —
+3. Read [`docs/project_plan.md`](docs/project_plan.md) front to back:
    it is the single source of truth for phase status.
 4. Pick a workstream from the table at the bottom of the project plan and
    open an MR titled `[<stream>] <task>`.
@@ -47,7 +47,7 @@ can join with minimal handover.
 - Pin dependency versions in `requirements.txt`. Never `pip install` a
   bare package without a version.
 - Large files (FRED data, model checkpoints, `.hdf5`, `.zip`, `.mp4`) do
-  **not** get committed — they live under `data/` which is gitignored.
+  **not** get committed: they live under `data/` which is gitignored.
 - Configs go in `configs/*.yaml`, not as constants in code.
 
 ## Communication

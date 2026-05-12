@@ -84,9 +84,9 @@ def main() -> None:
 
     print(f"\nDone. {ok} OK / {fail} failed.")
     if fail == 0:
-        print("Webapp survived all uploads — no crash.")
+        print("Webapp survived all uploads: no crash.")
     else:
-        print("Some uploads failed — check terminal where webapp.py is running.")
+        print("Some uploads failed: check terminal where webapp.py is running.")
     sys.exit(0 if fail == 0 else 1)
 
 

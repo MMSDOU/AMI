@@ -1,4 +1,4 @@
-"""Hybrid Vision — FastAPI web UI with video upload and playback.
+"""Hybrid Vision: FastAPI web UI with video upload and playback.
 
 Implements the deliverable required by the AMI 2026 Project Description:
   - file selection of synchronised RGB and event data
@@ -8,7 +8,7 @@ Implements the deliverable required by the AMI 2026 Project Description:
 Flow:
   1. User picks RGB.mp4 + Event.mp4 (or single image for quick image mode)
   2. Server processes frame-by-frame with the chosen model
-     (RGB-only / Event-only / Fusion — late NMS merge)
+     (RGB-only / Event-only / Fusion: late NMS merge)
   3. Server writes an annotated detection.mp4 and returns a page
      with three HTML5 <video controls> players (RGB | Event | Detection)
 
@@ -58,11 +58,11 @@ def _pick_device() -> str:
         import torch
         if torch.cuda.is_available():
             name = torch.cuda.get_device_name(0)
-            print(f"GPU detected: {name} — running inference on cuda:0")
+            print(f"GPU detected: {name}: running inference on cuda:0")
             return "cuda:0"
     except Exception as e:
-        print(f"GPU check failed ({e}) — falling back to CPU")
-    print("No CUDA GPU available — running inference on CPU")
+        print(f"GPU check failed ({e}): falling back to CPU")
+    print("No CUDA GPU available: running inference on CPU")
     return "cpu"
 
 
@@ -74,11 +74,11 @@ print(f"  Event : {FUSION._event.weights_used}")
 
 FFMPEG = find_ffmpeg()
 if FFMPEG:
-    print(f"ffmpeg found at {FFMPEG} — videos will be re-encoded to H.264 for browser playback")
+    print(f"ffmpeg found at {FFMPEG}: videos will be re-encoded to H.264 for browser playback")
 else:
-    print("WARNING: ffmpeg not on PATH — uploaded videos may not play in some browsers")
+    print("WARNING: ffmpeg not on PATH: uploaded videos may not play in some browsers")
 
-app = FastAPI(title="Hybrid Vision — Drone Detection")
+app = FastAPI(title="Hybrid Vision: Drone Detection")
 app.mount("/outputs", StaticFiles(directory=str(OUTPUT_DIR)), name="outputs")
 if DEMO_DIR.exists():
     app.mount("/demo", StaticFiles(directory=str(DEMO_DIR)), name="demo")
@@ -171,9 +171,9 @@ document.addEventListener('DOMContentLoaded', setupSyncedPlayback);
 
 def _page(body: str) -> str:
     return f"""<!doctype html>
-<html><head><meta charset="utf-8"><title>Hybrid Vision — Drone Detection</title>
+<html><head><meta charset="utf-8"><title>Hybrid Vision: Drone Detection</title>
 <style>{CSS}</style></head><body>
-<h1>Hybrid Vision — Drone Detection</h1>
+<h1>Hybrid Vision: Drone Detection</h1>
 <p class="sub">
   <span class="badge rgb-badge">RGB</span> YOLOv8s-p2 baseline_v3 &nbsp;|&nbsp;
   <span class="badge event-badge">Event</span> YOLOv8s-p2 baseline_event_v1 &nbsp;|&nbsp;
@@ -365,7 +365,7 @@ async def process_videos(
 
     print(f"[{job_id}] mode={mode} conf={confidence} rgb={rgb_video.filename} ev={event_video.filename}")
     counts = _process_videos(rgb_path, ev_path, mode, confidence, det_path)
-    print(f"[{job_id}] done — {counts}")
+    print(f"[{job_id}] done: {counts}")
 
     badge = {"rgb": '<span class="badge rgb-badge">RGB</span>',
              "event": '<span class="badge event-badge">Event</span>',
@@ -379,16 +379,16 @@ async def process_videos(
   <button type="button" onclick="playAll()">▶ Play all</button>
   <button type="button" onclick="pauseAll()">⏸ Pause all</button>
   <button type="button" onclick="restartAll()">⟲ Restart all</button>
-  <span class="meta">— or play/pause/scrub any single video; the other two follow automatically.</span>
+  <span class="meta">: or play/pause/scrub any single video; the other two follow automatically.</span>
 </div>
 
 <div class="row">
   <div class="col">
-    <h3>Input — RGB <span class="badge rgb-badge">RGB</span></h3>
+    <h3>Input: RGB <span class="badge rgb-badge">RGB</span></h3>
     <video class="sync" controls preload="auto" src="/outputs/{job_id}/rgb.mp4"></video>
   </div>
   <div class="col">
-    <h3>Input — Event <span class="badge event-badge">Event</span></h3>
+    <h3>Input: Event <span class="badge event-badge">Event</span></h3>
     <video class="sync" controls preload="auto" src="/outputs/{job_id}/event.mp4"></video>
   </div>
   <div class="col">
@@ -401,7 +401,7 @@ async def process_videos(
   <b>Processing summary</b><br>
   Frames processed : {counts['frames']}<br>
   Elapsed          : {counts['elapsed_s']}s  ({counts['fps_processed']} fps · {DEVICE})<br>
-  Detections — RGB: {counts['rgb']}  |  Event: {counts['event']}  |  Fused: {counts['fused']}<br>
+  Detections: RGB: {counts['rgb']}  |  Event: {counts['event']}  |  Fused: {counts['fused']}<br>
   Job ID: {job_id}
 </div>
 """

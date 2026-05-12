@@ -5,7 +5,7 @@ OpenCV's default `mp4v` codec produces MPEG-4 Part 2 streams that browsers
 to H.264 (avc1) in place. Without re-encoding the result, the web UI shows
 "0:00" duration and unclickable play buttons.
 
-Falls back gracefully when ffmpeg is not on PATH — caller can decide what to do.
+Falls back gracefully when ffmpeg is not on PATH: caller can decide what to do.
 """
 
 from __future__ import annotations

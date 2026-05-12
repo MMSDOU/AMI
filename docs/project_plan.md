@@ -1,4 +1,4 @@
-# Project Plan — AMI 2026 Hybrid Vision
+# Project Plan: AMI 2026 Hybrid Vision
 
 > Living document. Update at the end of every working session so any teammate
 > joining mid-stream can see what's done, what's next, and why.
@@ -25,28 +25,28 @@ Docker container so it runs out of the box.
 The project is divided into six phases. Each phase has an exit criterion;
 do not start the next phase until all exit criteria of the current one are met.
 
-### Phase 1 — Foundation (today → ~2026-05-08)
+### Phase 1: Foundation (today → ~2026-05-08)
 
 Bootstrap the repo so a teammate can clone it and contribute on day one.
 Maps directly to the eight items the lead author listed as the must-have foundation:
 
-1. **GitLab repository** — wait for LRZ-provided URL; until then the local
+1. **GitLab repository**: wait for LRZ-provided URL; until then the local
    repo is the source of truth. Push to LRZ GitLab as soon as it is provisioned.
-2. **`requirements.txt`** — pinned dependency versions.
-3. **Folder structure** — `src/`, `app/`, `docs/`, `scripts/`, `configs/`,
+2. **`requirements.txt`**: pinned dependency versions.
+3. **Folder structure**: `src/`, `app/`, `docs/`, `scripts/`, `configs/`,
    `tests/`, `notebooks/`, `data/`.
-4. **Baseline detector model** — script wrapping a pretrained YOLO (RGB-only)
+4. **Baseline detector model**: script wrapping a pretrained YOLO (RGB-only)
    so an end-to-end "image in → bbox out" pipeline exists from day one.
-5. **Event data loader** — `FREDDataset` returning synchronised RGB + event
+5. **Event data loader**: `FREDDataset` returning synchronised RGB + event
    frame + bbox annotations.
-6. **Web app (FastAPI)** — file-selector + detection overlay; playback added in Phase 4.
-7. **Demo screenshot** — captured from the web app.
-8. **System architecture diagram** — Mermaid diagram in `docs/architecture.md`.
+6. **Web app (FastAPI)**: file-selector + detection overlay; playback added in Phase 4.
+7. **Demo screenshot**: captured from the web app.
+8. **System architecture diagram**: Mermaid diagram in `docs/architecture.md`.
 
 **Exit:** all eight items present and linked from `README.md`; running
 `docker compose up` opens the web app locally on http://localhost:8000.
 
-### Phase 2 — Data pipeline & evaluation harness (~2026-05-09 → 2026-05-19)
+### Phase 2: Data pipeline & evaluation harness (~2026-05-09 → 2026-05-19)
 
 - Download a single FRED training sequence end-to-end.
 - Confirm assumptions in `docs/data_format.md` against the real layout; fix
@@ -65,7 +65,7 @@ RGB baseline on FRED test sequences.
 > Recall improved from 0.052 → 0.297; the P2 head detects the tiny drones that P3 missed.
 > Checkpoint: `runs/detect/runs/detect/baseline_v3-2/weights/best.pt`.
 
-### Phase 3 — Mid-term checkpoint (~2026-05-20 → 2026-05-28)
+### Phase 3: Mid-term checkpoint (~2026-05-20 → 2026-05-28)
 
 - Train the RGB-only baseline on the full training split.
 - Capture demo screenshot + recorded short video from the web app.
@@ -78,7 +78,7 @@ RGB baseline on FRED test sequences.
 > demo already finished in Phase 4. Slides will be drafted by the lead author
 > before 2026-05-28.
 
-### Phase 4 — Event modality + Late Fusion + interactive web UI (~2026-05-03 → 2026-05-11)
+### Phase 4: Event modality + Late Fusion + interactive web UI (~2026-05-03 → 2026-05-11)
 
 Strategy revision after FRED-paper review: their event-only YOLO scores
 0.877 mAP@0.5 vs RGB-only 0.352, and their dual-backbone ER-DETR fusion
@@ -100,16 +100,16 @@ and `docs/results.md` reports the three test-set mAP numbers.
 
 > **Status: COMPLETE (2026-05-11).**
 > - Event-only YOLOv8s-p2: **test mAP@0.5 = 0.750** (val 0.804). 9.3× over RGB.
-> - Late Fusion (NMS-merge): **test mAP@0.5 = 0.703** — *underperforms* event-only by ~4 pts.
+> - Late Fusion (NMS-merge): **test mAP@0.5 = 0.703**: *underperforms* event-only by ~4 pts.
 > - Web app live with synced playback (see `app/webapp.py`).
 > - Winning method: event-only. Same finding as the FRED paper.
 
-### Phase 5 — Reconstruction comparison (~2026-06-20 → 2026-07-03)
+### Phase 5: Reconstruction comparison (~2026-06-20 → 2026-07-03)
 
-- Integrate **E2VID** (Rebecq et al., 2019) — wrapper around their pretrained
+- Integrate **E2VID** (Rebecq et al., 2019): wrapper around their pretrained
   weights to convert raw events into intensity images.
 - Integrate one newer reconstruction method (candidates: ET-Net, FireNet,
-  SPADE-E2VID — pick after a quick literature scan).
+  SPADE-E2VID: pick after a quick literature scan).
 - Train the **same detector architecture** (RGB-only baseline) on the
   reconstructed intensity images for each method.
 - Compare reconstruction-based detector vs hybrid-fusion detector vs RGB-only
@@ -117,7 +117,7 @@ and `docs/results.md` reports the three test-set mAP numbers.
 
 **Exit:** comparison table published in the report draft.
 
-### Phase 6 — Polish & submission (~2026-07-04 → 2026-07-16)
+### Phase 6: Polish & submission (~2026-07-04 → 2026-07-16)
 
 - Web app polish: dual-video playback, frame scrubber, model selector
   (RGB-only / hybrid / reconstruction-based).
@@ -128,7 +128,7 @@ and `docs/results.md` reports the three test-set mAP numbers.
 **Exit:** final report and Docker submission uploaded by 2026-07-16.
 
 > **Status: Docker COMPLETE (2026-05-11).** Self-contained `hybrid-vision:phase4`
-> image — baked-in weights (~42 MB), pre-built demo videos (~24 MB), ffmpeg for
+> image: baked-in weights (~42 MB), pre-built demo videos (~24 MB), ffmpeg for
 > browser-playable H.264 output, CPU-only torch (~1.5 GB final image, no
 > nvidia-container-toolkit required on assessor's host). See
 > `scripts/docker_smoketest.sh`. Remaining: final presentation slides, final
@@ -136,7 +136,7 @@ and `docs/results.md` reports the three test-set mAP numbers.
 
 ## Workstream split (when the team grows)
 
-If a teammate joins, here is how the work cleaves naturally — each stream
+If a teammate joins, here is how the work cleaves naturally: each stream
 owns ~2 phases of effort and can run in parallel after Phase 2.
 
 | Stream                   | Owns                                                                |
@@ -157,4 +157,4 @@ that splitting later is mechanical rather than disruptive.
 2. **Synchronisation drift between RGB and events.** Trust FRED's provided
    sync first; verify by spot-checking a few annotated frames before training.
 3. **E2VID reconstruction speed.** Reconstructing events to intensity for the
-   full test set may be slow on a single GPU — plan to cache outputs to disk.
+   full test set may be slow on a single GPU: plan to cache outputs to disk.

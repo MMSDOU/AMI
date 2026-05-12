@@ -1,4 +1,4 @@
-# Default config — consumed by src/training/train.py and src/training/evaluate.py.
+# Default config: consumed by src/training/train.py and src/training/evaluate.py.
 # Copy and override per experiment. Do not put secrets here.
 
 data:

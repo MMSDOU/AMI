@@ -1,4 +1,4 @@
-"""Training entry point — fine-tunes YOLOv8 on FRED.
+"""Training entry point: fine-tunes YOLOv8 on FRED.
 
 Usage
 -----
@@ -19,7 +19,7 @@ Note: Ultralytics appends "detect/<name>" to --project automatically, so with
 Why YOLOv8s-p2?
   FRED test sequences contain drones as small as ~19px at 640px resolution.
   The standard P3 head (stride=8) gives only 2.4 feature cells for a 19px object.
-  The P2 head (stride=4) gives 4.75 cells — enough for reliable detection.
+  The P2 head (stride=4) gives 4.75 cells: enough for reliable detection.
 
 Why lr0=0.001?
   Default lr0=0.01 causes the model to collapse after the warmup phase on FRED.

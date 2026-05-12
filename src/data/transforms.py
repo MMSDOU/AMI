@@ -1,6 +1,6 @@
 """Image transforms for RGB and event frames.
 
-Phase 1 placeholder — only resize + uint8→float normalisation. Augmentations
+Phase 1 placeholder: only resize + uint8→float normalisation. Augmentations
 (flip, jitter, mosaic) land in Phase 2 once the training loop is wired up.
 """
 

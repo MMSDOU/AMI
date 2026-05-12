@@ -1,4 +1,4 @@
-"""Render docs/images/demo.png — a side-by-side input + detection panel.
+"""Render docs/images/demo.png: a side-by-side input + detection panel.
 
 Reproducible offline alternative to a GUI screenshot of the web app:
 load the baseline detector, run it on one FRED test frame, and stitch the
@@ -8,7 +8,7 @@ without spinning up a browser.
 
 Usage
 -----
-Default — uses baseline_v1 weights, a sample frame from FRED test seq 101:
+Default: uses baseline_v1 weights, a sample frame from FRED test seq 101:
     python scripts/render_demo.py
 
 Custom weights / input / output:
@@ -39,7 +39,7 @@ from src.utils.visualize import draw_detections    # noqa: E402
 CANDIDATE_WEIGHTS = [
     "runs/detect/baseline_v1/weights/best.pt",
     "runs/detect/runs/baseline_v1/weights/best.pt",   # in case Ultralytics doubles up the project segment
-    "runs/detect/runs/baseline_smoke/weights/best.pt",  # fallback — archived smoke run
+    "runs/detect/runs/baseline_smoke/weights/best.pt",  # fallback: archived smoke run
 ]
 
 
@@ -61,7 +61,7 @@ def _pick_default_frame() -> Path:
     frames = sorted(p for p in frames_dir.iterdir() if p.suffix.lower() in {".jpg", ".jpeg", ".png"})
     if not frames:
         raise SystemExit(f"ERROR: no images in {frames_dir}")
-    # Take a frame ~1/3 of the way in — most sequences have a drone present there.
+    # Take a frame ~1/3 of the way in: most sequences have a drone present there.
     return frames[len(frames) // 3]
 
 
@@ -116,7 +116,7 @@ def main() -> None:
     right = _label_panel(overlay, f"Detections ({len(detections)})")
     composite = _compose(left, right)
 
-    # PIL writes RGB; cv2 expects BGR — keep array in RGB and use PIL for output.
+    # PIL writes RGB; cv2 expects BGR: keep array in RGB and use PIL for output.
     Image.fromarray(composite).save(out_path)
     print(f"Saved {out_path} - {composite.shape[1]}x{composite.shape[0]} px, "
           f"{len(detections)} detections")

@@ -1,4 +1,4 @@
-# Hybrid Vision web UI — single service.
+# Hybrid Vision web UI: single service.
 #
 # The image is self-contained: trained model weights and demo input videos
 # are baked in at build time, so no host-side data is required to run the

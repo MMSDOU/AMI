@@ -1,7 +1,7 @@
 """Tests for the FRED loader.
 
-Tier 1 — pure unit tests: run always, no data needed.
-Tier 2 — integration tests: run only when sequence 0 is present at
+Tier 1: pure unit tests: run always, no data needed.
+Tier 2: integration tests: run only when sequence 0 is present at
           data/raw/FRED/train/0/  (skipped otherwise, not failures).
 """
 
@@ -80,7 +80,7 @@ def test_read_yolo_labels_skips_malformed(tmp_path: Path):
 
 
 # ---------------------------------------------------------------------------
-# Tier 2: integration tests — skipped when sequence 0 is not available
+# Tier 2: integration tests: skipped when sequence 0 is not available
 # ---------------------------------------------------------------------------
 
 @pytest.mark.skipif(not seq0_available(), reason="FRED sequence 0 not in data/raw/FRED/train/0")

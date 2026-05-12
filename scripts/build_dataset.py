@@ -49,7 +49,7 @@ def _link_or_copy(src: Path, dst: Path) -> None:
     if dst.exists():
         return
     try:
-        os.link(src, dst)       # hardlink — no extra disk space
+        os.link(src, dst)       # hardlink: no extra disk space
     except OSError:
         shutil.copy2(src, dst)  # fallback for cross-drive or permission issues
 
@@ -103,7 +103,7 @@ def build_split(
     total = 0
     for seq_dir in seq_dirs:
         pairs = _collect_frames(seq_dir, modality)
-        prefix = seq_dir.name  # e.g. "0", "1" — prevents stem collisions across sequences
+        prefix = seq_dir.name  # e.g. "0", "1": prevents stem collisions across sequences
         for img_path, lbl_path in pairs:
             dst_img = out_img_dir / f"{prefix}_{img_path.name}"
             dst_lbl = out_lbl_dir / f"{prefix}_{lbl_path.stem}.txt"
@@ -192,7 +192,7 @@ def main() -> None:
     print(f"Test     : {[s.name for s in test_seqs]}")
     print(f"Output   : {out_dir}")
     if args.dry_run:
-        print("[DRY RUN — no files written]")
+        print("[DRY RUN: no files written]")
 
     n_train = build_split(train_seqs, out_dir / "images/train", out_dir / "labels/train",
                           args.modality, args.dry_run)
@@ -205,7 +205,7 @@ def main() -> None:
         yaml_path = write_data_yaml(out_dir, args.modality, bool(test_seqs))
         print(f"\ndata.yaml written to: {yaml_path}")
 
-    print(f"\nFrames — train: {n_train}  val: {n_val}  test: {n_test}  total: {n_train+n_val+n_test}")
+    print(f"\nFrames: train: {n_train}  val: {n_val}  test: {n_test}  total: {n_train+n_val+n_test}")
 
 
 if __name__ == "__main__":

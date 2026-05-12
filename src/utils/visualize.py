@@ -1,4 +1,4 @@
-"""Visualisation helpers — draw bounding boxes on a frame."""
+"""Visualisation helpers: draw bounding boxes on a frame."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 """Build a pair of synchronised RGB.mp4 and Event.mp4 from a FRED test sequence.
 
-These two videos are the canonical "input" pair for the web UI — they have:
+These two videos are the canonical "input" pair for the web UI: they have:
   - the same fps
   - the same frame count
   - the same time axis (frame i in RGB.mp4 == frame i in Event.mp4 in absolute time)
@@ -85,7 +85,7 @@ def main() -> None:
     print(f"\nWrote:")
     print(f"  {rgb_path}    ({rgb_path.stat().st_size/1e6:.1f} MB)")
     print(f"  {event_path}  ({event_path.stat().st_size/1e6:.1f} MB)")
-    print("\nBoth videos have identical frame count, fps, and time axis — frame i in")
+    print("\nBoth videos have identical frame count, fps, and time axis: frame i in")
     print("RGB.mp4 corresponds to frame i in Event.mp4 at the same moment.")
 
 

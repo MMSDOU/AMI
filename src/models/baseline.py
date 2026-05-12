@@ -1,4 +1,4 @@
-"""RGB-only baseline detector — wraps Ultralytics YOLO for inference."""
+"""RGB-only baseline detector: wraps Ultralytics YOLO for inference."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ class BaselineDetector:
         Default confidence threshold (overridable per-call).
     device
         Device to pin the model to: "cuda:0", "cpu", or None (Ultralytics default).
-        Pass "cpu" for the web app — keeps inference off the GPU so training
+        Pass "cpu" for the web app: keeps inference off the GPU so training
         and inference don't compete for the 6 GB VRAM.
     """
 
@@ -49,7 +49,7 @@ class BaselineDetector:
         chosen = str(weights_path) if weights_path.exists() else "yolov8n.pt"
 
         self._model = YOLO(chosen)
-        # Pin the model to the requested device ONCE — no per-call switching.
+        # Pin the model to the requested device ONCE: no per-call switching.
         if device is not None:
             self._model.to(device)
         self._confidence = confidence

@@ -18,14 +18,14 @@ tqdm==4.67.1
 pillow==11.1.0
 opencv-python-headless==4.10.0.84
 
-# Deep learning — CPU build (no CUDA in the image).
+# Deep learning: CPU build (no CUDA in the image).
 torch==2.6.0+cpu
 torchvision==0.21.0+cpu
 
 # Detection
 ultralytics==8.4.45
 
-# Event data (kept even though we use pre-rendered event frames — future Phase 5 may use HDF5)
+# Event data (kept even though we use pre-rendered event frames: future Phase 5 may use HDF5)
 h5py==3.12.1
 
 # Web app

@@ -2,7 +2,7 @@
 
 The FRED dataset is hosted on Google Drive (per the project website); the
 authors do not provide a programmatic download URL. This script prints the
-manual steps until that changes — a teammate can run it, follow the prompts,
+manual steps until that changes: a teammate can run it, follow the prompts,
 and verify their layout in one go.
 """
 

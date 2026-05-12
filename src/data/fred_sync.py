@@ -2,7 +2,7 @@
 
 Filename conventions in FRED (confirmed for test seq 101):
   RGB   : "Video_<seq>_HH_MM_SS.uuuuuu.jpg"   (wall-clock; alphabetic sort = time order)
-  Event : "Video_<seq>_frame_<microseconds>.png"   (NUMERIC microseconds — variable digit count)
+  Event : "Video_<seq>_frame_<microseconds>.png"   (NUMERIC microseconds: variable digit count)
 
 Common bug: sorting event filenames alphabetically puts "100032333" BEFORE "99999000"
 because '1' < '9' lexicographically. This module sorts by the numeric microsecond value.
@@ -24,7 +24,7 @@ def _event_microseconds(path: Path) -> int:
 
 
 def _rgb_wallclock_seconds(path: Path) -> float:
-    """Parse the wall-clock time from an RGB filename — returns absolute seconds since midnight.
+    """Parse the wall-clock time from an RGB filename: returns absolute seconds since midnight.
 
     Filename format: "Video_<seq>_HH_MM_SS.uuuuuu.jpg"
     """

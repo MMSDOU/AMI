@@ -4,12 +4,12 @@
 
 The system has three deployable surfaces:
 
-1. **Training pipeline** — reads FRED, builds the YOLO dataset, trains
+1. **Training pipeline**: reads FRED, builds the YOLO dataset, trains
    `baseline-v3` (RGB) and `baseline_event_v1` (Event) detectors. Run from
    the local Python venv.
-2. **Evaluation pipeline** — runs `model.val()` per modality plus a custom
+2. **Evaluation pipeline**: runs `model.val()` per modality plus a custom
    timestamp-paired loop for the late-fusion case. Produces `docs/results/*.json`.
-3. **Demo web app** — FastAPI service that accepts paired RGB + Event MP4
+3. **Demo web app**: FastAPI service that accepts paired RGB + Event MP4
    uploads, runs detection, and returns three synchronised HTML5 videos with
    playback controls. Delivered as a Docker container.
 
@@ -90,15 +90,15 @@ sequenceDiagram
 
 | Layer | Module | Responsibility |
 |---|---|---|
-| Data | [`src/data/fred_loader.py`](../src/data/fred_loader.py) | Read a FRED sequence — yields synchronised `(rgb, event_frame, bbox)` tuples |
+| Data | [`src/data/fred_loader.py`](../src/data/fred_loader.py) | Read a FRED sequence: yields synchronised `(rgb, event_frame, bbox)` tuples |
 | Data | [`src/data/fred_sync.py`](../src/data/fred_sync.py) | **Correct** numeric-sort for event frames + timestamp-based pairing |
-| Models | [`src/models/baseline.py`](../src/models/baseline.py) | `BaselineDetector` — thin wrapper over Ultralytics YOLO with device pinning |
-| Models | [`src/models/fusion.py`](../src/models/fusion.py) | `LateFusionDetector` — runs RGB + Event detectors, NMS-merges their predictions |
-| Training | [`src/training/train.py`](../src/training/train.py) | Generic YOLO training driver — used for both RGB and Event runs |
-| Training | [`src/training/evaluate.py`](../src/training/evaluate.py) | Ultralytics `val()` wrapper — per-modality COCO-style mAP |
-| Training | [`src/training/evaluate_fusion.py`](../src/training/evaluate_fusion.py) | Custom paired-frame evaluator — fair comparison of RGB / Event / Fusion |
-| App | [`app/webapp.py`](../app/webapp.py) | FastAPI service — upload, process, return 3-panel synced playback |
-| App | [`src/utils/video_encoder.py`](../src/utils/video_encoder.py) | ffmpeg subprocess wrapper — H.264 re-encode for browser playback |
+| Models | [`src/models/baseline.py`](../src/models/baseline.py) | `BaselineDetector`: thin wrapper over Ultralytics YOLO with device pinning |
+| Models | [`src/models/fusion.py`](../src/models/fusion.py) | `LateFusionDetector`: runs RGB + Event detectors, NMS-merges their predictions |
+| Training | [`src/training/train.py`](../src/training/train.py) | Generic YOLO training driver: used for both RGB and Event runs |
+| Training | [`src/training/evaluate.py`](../src/training/evaluate.py) | Ultralytics `val()` wrapper: per-modality COCO-style mAP |
+| Training | [`src/training/evaluate_fusion.py`](../src/training/evaluate_fusion.py) | Custom paired-frame evaluator: fair comparison of RGB / Event / Fusion |
+| App | [`app/webapp.py`](../app/webapp.py) | FastAPI service: upload, process, return 3-panel synced playback |
+| App | [`src/utils/video_encoder.py`](../src/utils/video_encoder.py) | ffmpeg subprocess wrapper: H.264 re-encode for browser playback |
 | App | [`src/utils/visualize.py`](../src/utils/visualize.py) | Bounding-box overlay drawing |
 | Scripts | [`scripts/build_dataset.py`](../scripts/build_dataset.py) | Convert FRED → Ultralytics layout via hardlinks |
 | Scripts | [`scripts/make_paired_videos.py`](../scripts/make_paired_videos.py) | Generate the canonical RGB.mp4 + Event.mp4 demo input pair |
@@ -112,7 +112,7 @@ sequenceDiagram
   sort puts `100032333` before `99999000`). Every consumer goes through
   `pair_by_time(...)` to guarantee aligned frame pairs.
 - **Detection logic is data-only.** `LateFusionDetector` calls two
-  `BaselineDetector`s and merges their outputs with a pure-NumPy NMS pass —
+  `BaselineDetector`s and merges their outputs with a pure-NumPy NMS pass:
   no torch tricks, no custom backward, easy to swap with a real fusion model
   if Phase 5 needs a true dual-backbone approach.
 - **ffmpeg is mandatory at the boundary, not the core.** Re-encoding only
@@ -144,7 +144,7 @@ for the demo video.
 ## What changes if Phase 5 (event reconstruction) lands
 
 `src/reconstruction/` is reserved for two reconstruction methods (E2VID +
-one newer). Their output — reconstructed intensity frames from raw events —
+one newer). Their output: reconstructed intensity frames from raw events:
 will feed a new `BaselineDetector` instance trained on those reconstructions.
 The web app will gain a fourth detection mode for the comparison, and the
 results table in `docs/results.md` will gain two new rows. No changes to

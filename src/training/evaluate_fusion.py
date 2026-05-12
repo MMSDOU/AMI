@@ -141,7 +141,7 @@ def main() -> None:
             ev  = cv2.cvtColor(ev_bgr,  cv2.COLOR_BGR2RGB)
             h, w = ev.shape[:2]
 
-            # Inference — one pass each, then NMS-merge for fusion
+            # Inference: one pass each, then NMS-merge for fusion
             rgb_dets   = detector._rgb.predict(rgb, confidence=args.conf)
             event_dets = detector._event.predict(ev, confidence=args.conf)
             fused_dets = _nms(rgb_dets + event_dets, iou_threshold=args.iou_nms)

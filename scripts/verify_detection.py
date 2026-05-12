@@ -22,7 +22,7 @@ from src.models.baseline import Detection
 
 
 SEQ_DIR  = ROOT / "data/raw/FRED/test/101"
-EVENT_TS = 50000000  # 50 seconds — known drone-positive area (we'll find nearest)
+EVENT_TS = 50000000  # 50 seconds: known drone-positive area (we'll find nearest)
 
 
 def _parse_event_us(p: Path) -> int:

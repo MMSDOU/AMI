@@ -117,8 +117,8 @@ class FREDSequence:
     seq_dir
         Path to a single sequence directory (contains RGB/, RGB_YOLO/, Event/, …).
     modality
-        "rgb"   — yield RGB frames + RGB_YOLO labels.
-        "event" — yield Event/Frames + Event_YOLO labels.
+        "rgb"  : yield RGB frames + RGB_YOLO labels.
+        "event": yield Event/Frames + Event_YOLO labels.
     """
 
     def __init__(self, seq_dir: str | Path, modality: str = "rgb") -> None:
