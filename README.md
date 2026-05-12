@@ -30,13 +30,15 @@ If you see a version number, you are ready.
 ```
 git clone https://gitlab.lrz.de/krupakar.duvva/ami-group3.git
 cd ami-group3
-docker compose up --build
+docker compose up --build 
 ```
+Note : Admin access required for docker compose up --build ( use sudo or run as administrator in Windows).
 
 The first time, the build takes about 3 minutes. Subsequent starts are instant.
 You will see `Uvicorn running on http://0.0.0.0:8000` when it is ready.
 
 ### Step 3: open the app and run a demo
+
 
 1. Open `http://localhost:8000` in your browser.
 2. On the home page, two **pre-built demo videos** are listed at the bottom of
@@ -56,6 +58,10 @@ That is the full demo. No source code reading required.
 To stop the container, press `Ctrl+C` in the terminal where it is running, or
 run `docker compose down` from the project folder.
 
+To run docker again use command : 
+...
+docker compose up -d
+...
 ---
 
 ## Final results (FRED test split: held-out sequences 101, 102)
