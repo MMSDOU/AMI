@@ -41,11 +41,11 @@ You will see `Uvicorn running on http://0.0.0.0:8000` when it is ready.
 1. Open `http://localhost:8000` in your browser.
 2. On the home page, two **pre-built demo videos** are listed at the bottom of
    the form: `RGB_seq101.mp4` and `Event_seq101.mp4`. Click each link to
-   download them to your computer.
+   download them to your computer. (or else you can see the videos in the repo under docs/demo_inputs, there you can find RGB and Event demo videos for testing) upload them and test
 3. In the upload form, attach both files (one to the RGB slot, one to the
    Event slot).
 4. Keep **Fusion** selected as the detection mode and click **Run detection**.
-   Processing takes about 2 to 3 minutes on CPU.
+   Processing takes about 1 to 2 minutes on GPU, i dont know about CPU how much time it gonna take.
 5. You will get three videos back: the RGB input, the Event input, and the
    detection output with bounding boxes. The three videos play in sync. Use
    **Play all**, **Pause all**, **Restart all**, or click play / pause /
@@ -70,6 +70,14 @@ Event-only is the winning method. Late fusion underperforms event-only because
 RGB's many false positives hurt the merged precision more than its rare
 contributions recover. Same finding as the FRED paper (Magrini et al.,
 ACMMM 2025).
+From the FRED paper (Magrini et al., ACMMM 2025 — Florence RGB-Event Drone Dataset):Paper baselines (test set, mAP@0.5):
+  RGB-only YOLO    : 0.352
+  Event-only YOLO  : 0.877   ← best result in the entire paper
+  ER-DETR fusion   : 0.786   ← UNDERPERFORMS event-only
+
+the above results of ours are just for baseline structure we need to do better.
+
+
 
 ---
 
@@ -149,6 +157,8 @@ it with WinGet: `winget install Gyan.FFmpeg`.
 | 4: Event-only + Late Fusion + interactive web UI | **done** (0.750 / 0.703 test mAP) |
 | 5: Event reconstruction comparison (E2VID + 2nd method) | pending |
 | Final delivery: Docker container + report | Docker done, report in progress |
+NOTE: RGB model and Event model should be trained on total dataset, at present i did only with 16zip files, so still we are pending on getting perfect models and also another method for comparing the results.
+-->please read project description throughly to understand what to do for this project. if time persists please read fred published paper as well, to learn.
 
 ---
 
