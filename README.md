@@ -59,9 +59,11 @@ To stop the container, press `Ctrl+C` in the terminal where it is running, or
 run `docker compose down` from the project folder.
 
 To run docker again use command : 
-...
+
+```
 docker compose up -d
-...
+```
+
 ---
 
 ## Final results (FRED test split: held-out sequences 101, 102)
