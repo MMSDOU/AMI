@@ -1,139 +1,93 @@
-# Hybrid Vision — Drone Detection (AMI 2026)
+# AMI-Group3
 
-A drone-detection system that fuses **RGB** and **event-camera** data from the
-[FRED dataset](https://miccunifi.github.io/FRED/), exposed as a FastAPI web
-app with synchronised video playback. Built for the TUM Applied Machine
-Intelligence 2026 block course.
 
-## Final results (FRED test split — held-out sequences 101, 102)
 
-| Method | test mAP@0.5 | Notes |
-|--------|--------------|-------|
-| RGB-only YOLOv8s-p2 | 0.081 | drones are too small in RGB; precision collapses |
-| **Event-only YOLOv8s-p2** | **0.750** | best single-modality result; 9× over RGB |
-| Late Fusion (NMS-merge of RGB + Event) | 0.703 | available in the web UI for comparison |
+## Getting started
 
-Event-only is the winning method. Late fusion underperforms event-only because
-RGB's many false positives hurt the merged precision more than its rare
-contributions recover — same finding as the FRED paper (Magrini et al., ACMMM 2025).
+To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
-## Quickstart — local development (GPU)
+Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
 
-```powershell
-# 1. Python 3.13 venv
-py -3.13 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+## Add your files
 
-# 2. Expose the FRED dataset (single source of truth, no copies on disk).
-mklink /J "data\raw\FRED" "<path-to-your-fred-data>"
-
-# 3. (Optional — only needed to re-train) Build the Ultralytics dataset.
-python scripts/build_dataset.py --modality event --train 0 1 2 4 6 7 8 10 13 14 15 --val 3 5 9 11 12 --test-split
-
-# 4. Launch the web app — opens at http://127.0.0.1:8000
-.\.venv\Scripts\python.exe app/webapp.py
-```
-
-The web app auto-detects GPU and falls back to CPU. ffmpeg must be on `PATH`
-for the browser-playable H.264 re-encoding step (install via WinGet:
-`winget install Gyan.FFmpeg`).
-
-## Quickstart — Docker (recommended for sharing / final delivery)
-
-The Docker image is **self-contained**: trained weights and demo videos are
-baked in, so anyone can run the demo without downloading the FRED dataset.
-
-```bash
-docker compose up --build
-# then open http://localhost:8000
-```
-
-Or smoke-test in one command:
-```bash
-bash scripts/docker_smoketest.sh
-```
-
-The container is CPU-only (final image ~3.3 GB — torch+cpu wheels are the
-bulk of it) and runs inference at 5-10 fps which is sufficient for the
-assessor's demo. No `nvidia-container-toolkit` needed.
-
-## How to demo the web UI
-
-1. Open the homepage. The header shows the active device (CUDA or CPU).
-2. Stay on the **Video mode** tab (default).
-3. Download the two pre-built demo videos shown at the bottom of the form:
-   `RGB_seq101.mp4` + `Event_seq101.mp4` — both built from FRED test sequence
-   101 with frame-level timestamp synchronisation (see
-   [docs/data_format.md](docs/data_format.md) for the format spec).
-4. Upload both videos. Choose detection mode: **Fusion** (default), **RGB only**,
-   or **Event only**.
-5. Click **Run detection**. On CPU this takes ~2-3 min for the 109-second demo
-   video (~1641 frame pairs).
-6. The result page shows three HTML5 videos — RGB input, Event input,
-   Detection output — with **synchronised playback**: click *Play all* /
-   *Pause all* / *Restart all*, or play/pause/scrub any single video and the
-   other two follow automatically.
-
-## Web UI — accepted input format
-
-| Field | Spec |
-|-------|------|
-| RGB video | MP4 (H.264 preferred; mp4v re-encoded automatically by ffmpeg) |
-| Event video | MP4 (same fps and frame count as RGB) |
-| Resolution | Any — internally resized to 640 px wide |
-| Length | Any — first `min(len_rgb, len_event)` frames are processed |
-| Synchronisation | Frame *i* in RGB.mp4 must correspond to frame *i* in Event.mp4 |
-
-Use `scripts/make_paired_videos.py` to build a synchronised pair from a FRED
-sequence directory.
-
-## Repository layout
+* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
+* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
 
 ```
-.
-├── app/                          # FastAPI web app (UI + playback)
-├── configs/                      # YAML configs for training
-├── data/                         # FRED dataset (gitignored)
-├── docs/                         # Plan, architecture, results, demo inputs
-│   ├── demo_inputs/              # RGB.mp4 + Event.mp4 sync pairs for live demo
-│   └── results/                  # JSON dumps from each evaluation run
-├── runs/detect/                  # Training outputs and trained model weights
-├── scripts/                      # Dataset build, paired video make, demo, eval
-├── src/
-│   ├── data/                     # FRED loader + timestamp-sync helpers
-│   ├── models/                   # BaselineDetector + LateFusionDetector
-│   ├── reconstruction/           # E2VID + second method (Phase 5 — pending)
-│   ├── training/                 # train / evaluate / evaluate_fusion
-│   └── utils/                    # visualize + video_encoder (ffmpeg helpers)
-└── tests/
+cd existing_repo
+git remote add origin https://gitlab.lrz.de/krupakar.duvva/ami-group3.git
+git branch -M main
+git push -uf origin main
 ```
 
-## Phase status
+## Integrate with your tools
 
-| Phase | Status |
-|-------|--------|
-| 1 — Foundation (repo, deps, baseline scaffold) | done |
-| 2 — RGB baseline trained | done — 0.081 test mAP@0.5 |
-| 3 — Mid-term presentation prep | done |
-| 4 — Event-only + Late Fusion + interactive web UI | **done** — 0.750 / 0.703 test mAP |
-| 5 — Event reconstruction comparison (E2VID + 2nd method) | pending |
-| Final delivery — Docker container + report | Docker done, report in progress |
+* [Set up project integrations](https://gitlab.lrz.de/krupakar.duvva/ami-group3/-/settings/integrations)
 
-## Project context
+## Collaborate with your team
 
-- **Course:** TUM AMI Block Course 2026
-- **Dataset:** [FRED — Florence RGB-Event Drone Dataset](https://miccunifi.github.io/FRED/) ([paper](https://arxiv.org/pdf/2506.05163))
-- **Deliverable dates:** mid-term 2026-05-28, final presentation 2026-07-09,
-  final report + software 2026-07-16
+* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
+* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
+* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
+* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
+* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
 
-## For teammates joining the project
+## Test and Deploy
 
-Read these in order:
+Use the built-in continuous integration in GitLab.
 
-1. [`docs/project_plan.md`](docs/project_plan.md) — phase plan + exit criteria
-2. [`docs/architecture.md`](docs/architecture.md) — system diagram and data flow
-3. [`docs/data_format.md`](docs/data_format.md) — FRED layout + webapp input spec
-4. [`docs/results.md`](docs/results.md) — all training runs and final numbers
-5. [`CONTRIBUTING.md`](CONTRIBUTING.md) — local setup and contribution flow
+* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
+* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
+* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
+* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
+* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+
+***
+
+# Editing this README
+
+When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+
+## Suggestions for a good README
+
+Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+
+## Name
+Choose a self-explaining name for your project.
+
+## Description
+Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+
+## Badges
+On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+
+## Visuals
+Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+
+## Installation
+Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+
+## Usage
+Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+
+## Support
+Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+
+## Roadmap
+If you have ideas for releases in the future, it is a good idea to list them in the README.
+
+## Contributing
+State if you are open to contributions and what your requirements are for accepting them.
+
+For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+
+You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+
+## Authors and acknowledgment
+Show your appreciation to those who have contributed to the project.
+
+## License
+For open source projects, say how it is licensed.
+
+## Project status
+If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
