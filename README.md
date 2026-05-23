@@ -1,190 +1,314 @@
-# Hybrid Vision: Drone Detection (AMI 2026)
+# Hybrid Vision — AMI 2026
 
-A drone-detection system that fuses **RGB** and **event-camera** data from the
-[FRED dataset](https://miccunifi.github.io/FRED/), exposed as a FastAPI web
-app with synchronised video playback. Built for the TUM Applied Machine
-Intelligence 2026 block course.
+**Event-camera reconstruction and drone detection using E2VID and FireNet.**
 
----
-
-## Try the app on your PC in 3 steps (no coding needed)
-
-You only need Docker. The image is self-contained: trained models and a
-demo video pair are baked in, so you do **not** need to download FRED.
-
-### Step 1: install Docker Desktop
-
-- **Windows / Mac:** download from https://www.docker.com/products/docker-desktop/
-  and install. After install, open Docker Desktop once and let it finish setup
-  (on Windows it will also install WSL2 if needed; you may have to reboot).
-- **Linux:** `curl -fsSL https://get.docker.com | sh`
-
-Verify Docker is running by opening a terminal and typing:
-```
-docker --version
-```
-If you see a version number, you are ready.
-
-### Step 2: get this project and start the container
-
-```
-git clone https://gitlab.lrz.de/krupakar.duvva/ami-group3.git
-cd ami-group3
-docker compose up --build 
-```
-Note : Admin access required for docker compose up --build ( use sudo or run as administrator in Windows).
-
-The first time, the build takes about 3 minutes. Subsequent starts are instant.
-You will see `Uvicorn running on http://0.0.0.0:8000` when it is ready.
-
-### Step 3: open the app and run a demo
-
-
-1. Open `http://localhost:8000` in your browser.
-2. On the home page, two **pre-built demo videos** are listed at the bottom of
-   the form: `RGB_seq101.mp4` and `Event_seq101.mp4`. Click each link to
-   download them to your computer. (or else you can see the videos in the repo under docs/demo_inputs, there you can find RGB and Event demo videos for testing) upload them and test
-3. In the upload form, attach both files (one to the RGB slot, one to the
-   Event slot).
-4. Keep **Fusion** selected as the detection mode and click **Run detection**.
-   Processing takes about 1 to 2 minutes on GPU, i dont know about CPU how much time it gonna take.
-5. You will get three videos back: the RGB input, the Event input, and the
-   detection output with bounding boxes. The three videos play in sync. Use
-   **Play all**, **Pause all**, **Restart all**, or click play / pause /
-   scrub on any single video and the other two follow automatically.
-
-That is the full demo. No source code reading required.
-
-To stop the container, press `Ctrl+C` in the terminal where it is running, or
-run `docker compose down` from the project folder.
-
-To run docker again use command : 
-
-```
-docker compose up -d
-```
+> AMI 2026 Course Project · FRED Dataset · PyTorch · Docker
 
 ---
 
-## Final results (FRED test split: held-out sequences 101, 102)
+## Table of Contents
 
-| Method | test mAP@0.5 | Notes |
-|--------|--------------|-------|
-| RGB-only YOLOv8s-p2 | 0.081 | drones are too small in RGB; precision collapses |
-| **Event-only YOLOv8s-p2** | **0.750** | best single-modality result; 9× over RGB |
-| Late Fusion (NMS-merge of RGB + Event) | 0.703 | available in the web UI for comparison |
-
-Event-only is the winning method. Late fusion underperforms event-only because
-RGB's many false positives hurt the merged precision more than its rare
-contributions recover. Same finding as the FRED paper (Magrini et al.,
-ACMMM 2025).
-From the FRED paper (Magrini et al., ACMMM 2025 — Florence RGB-Event Drone Dataset):Paper baselines (test set, mAP@0.5):
-  RGB-only YOLO    : 0.352
-  Event-only YOLO  : 0.877   ← best result in the entire paper
-  ER-DETR fusion   : 0.786   ← UNDERPERFORMS event-only
-
-the above results of ours are just for baseline structure we need to do better.
-
-
+1. [Overview](#overview)
+2. [Dataset](#dataset)
+3. [Quick Start](#quick-start)
+4. [Event Reconstruction](#event-reconstruction)
+5. [Web Demo](#web-demo)
+6. [Evaluation](#evaluation)
+7. [Project Structure](#project-structure)
+8. [Requirements](#requirements)
 
 ---
 
-## Web UI: accepted input format
+## Overview
 
-| Field | Spec |
-|-------|------|
-| RGB video | MP4 (H.264 preferred; mp4v re-encoded automatically by ffmpeg) |
-| Event video | MP4 (same fps and frame count as RGB) |
-| Resolution | Any (internally resized to 640 px wide) |
-| Length | Any (first `min(len_rgb, len_event)` frames are processed) |
-| Synchronisation | Frame *i* in RGB.mp4 must correspond to frame *i* in Event.mp4 |
+Traditional RGB cameras fail in challenging conditions — motion blur, high dynamic range, low light.
+Event cameras address these limitations by asynchronously reporting per-pixel brightness changes at microsecond resolution.
 
-To build a compliant pair from a FRED sequence directory, run
-`scripts/make_paired_videos.py`.
+This project reconstructs conventional intensity frames from raw event streams using two pretrained networks — **E2VID** and **FireNet** — then wraps the full pipeline in a browser-accessible demo.
+
+| Component | Goal | Method |
+|-----------|------|--------|
+| Reconstruction | Convert raw events → intensity frames | E2VID · FireNet (inference only) |
+| Evaluation | Compare reconstruction quality | YOLOv8 mAP on reconstructed frames |
+| Web Demo | Interactive upload & visualisation | FastAPI · HTML/JS · Docker |
 
 ---
 
-## Local development (only if you want to retrain or modify the code)
+## Dataset
 
-You need an NVIDIA GPU and Python 3.13 for GPU training. Everything else
-(inference, the web app, evaluation) works on CPU too.
+**FRED — Florence RGB-Event Drone Dataset**  
+Homepage: <https://miccunifi.github.io/FRED/>
 
-```powershell
-# 1. Python 3.13 venv
-py -3.13 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+| Property | Value |
+|----------|-------|
+| Sensor | RGB camera + DAVIS event camera (synchronised) |
+| Content | Outdoor drone flights, varied backgrounds |
+| Format | RGB frames (JPEG) · Events (x, y, t, p) · YOLO labels |
+| Split | Official train / test |
+
+Expected on-disk layout after download:
+
+```
+data/FRED/
+├── train/
+│   └── sequences/
+│       ├── seq_001/
+│       │   ├── rgb/          # 000001.jpg …
+│       │   ├── events/       # events.npy  (x y t p)
+│       │   └── labels/       # 000001.txt  (YOLO format)
+│       └── …
+└── test/
+    └── sequences/
+        └── …
+```
+
+Download helper:
+
+```bash
+bash scripts/download_data.sh
+```
+
+If your event files are in a different format (e.g. `.h5` or structured arrays), convert them first:
+
+```bash
+python scripts/convert_events_to_npy.py --input <path> --output data/FRED/
+```
+
+---
+
+## Quick Start
+
+```bash
+# Clone
+git clone https://github.com/Dark-Fantasy-K/AMI-KK.git
+cd AMI-KK
+
+# Launch the web demo (API + frontend, single service)
+docker compose up
+```
+
+Open <http://localhost:5000> in your browser.
+
+---
+
+## Event Reconstruction
+
+Two pretrained networks are available — both run in **inference-only** mode, no retraining needed.
+
+---
+
+### E2VID
+
+**Paper**: Rebecq et al., *"Events-to-Video: Bringing Modern Computer Vision to Event Cameras"*, CVPR 2019 / TPAMI 2021  
+**Repo**: <https://github.com/uzh-rpg/rpg_e2vid>
+
+#### Architecture
+
+```
+Voxel Grid         Recurrent UNet
+(5 × H × W)  ──►  head (Conv)
+                    │
+                   enc[0]  ConvLSTM  stride=2  →  H/2 ,  64 ch
+                   enc[1]  ConvLSTM  stride=2  →  H/4 , 128 ch
+                   enc[2]  ConvLSTM  stride=2  →  H/8 , 256 ch
+                    │
+                  ResBlock × 2  (bottleneck)
+                    │
+                   dec[0]  ×2 upsample  →  H/4 , 128 ch  ⊕ skip enc[1]
+                   dec[1]  ×2 upsample  →  H/2 ,  64 ch  ⊕ skip enc[0]
+                   dec[2]  ×2 upsample  →  H   ,  32 ch  ⊕ skip head
+                    │
+                   pred (1×1 Conv) + Sigmoid
+                    │
+               Reconstructed Frame (H × W, float32)
+```
+
+**Key design choices**:
+- Input is a **voxel grid** (5 time bins, bilinear interpolation) — preserves temporal structure within each inter-frame interval.
+- **Recurrent hidden states** (ConvLSTM) carry context across frames — crucial for smooth reconstruction of slow-moving content.
+- **Sum skip connections** from each encoder level prevent information loss from strided convolutions.
+- Checkpoint parameter names match the official rpg_e2vid repo — the pretrained weights load without remapping.
+
+Pretrained weights: `reconstruct/e2vid/pretrained/E2VID_lightweight.pth.tar`
+
+---
+
+### FireNet
+
+**Paper**: Scheerlinck et al., *"Fast Image Reconstruction with an Event Camera"*, WACV 2020  
+**Repo**: <https://github.com/cedric-scheerlinck/rpg_e2vid> (firenet branch)
+
+#### Architecture
+
+```
+Voxel Grid         FireNet
+(5 × H × W)  ──►  head  (Conv → BN → ReLU)
+                    │
+                   G1  ConvLSTM  (16 ch, full resolution)
+                   G2  ConvLSTM
+                   G3  ConvLSTM
+                    │
+                   pred  (1×1 Conv) + Sigmoid
+                    │
+               Reconstructed Frame (H × W, float32)
+```
+
+**Comparison with E2VID**:
+
+| Aspect | E2VID | FireNet |
+|--------|-------|---------|
+| Architecture | UNet (encoder-decoder) | Linear chain |
+| Parameters | ~5 M | ~0.1 M |
+| Downsampling | 3× stride-2 conv | None |
+| Spatial context | Multi-scale via FPN | Single scale |
+| Speed | Slower | **Faster** |
+| Quality (typical) | Higher | Good for fast motion |
+
+FireNet trades reconstruction quality for speed — useful when latency matters more than fine detail.
+
+Pretrained weights: `reconstruct/firenet/pretrained/firenet_1000.pth.tar`
+
+---
+
+## Web Demo
+
+Upload a raw event file (`.npy`) and get back a reconstructed video with optional bounding-box overlays.
+
+### Service
+
+| Item | Value |
+|------|-------|
+| Image | `kkdocking/e2vid:latest` |
+| Port | `5000` |
+| Frontend | `http://localhost:5000` |
+| API docs | `http://localhost:5000/docs` |
+
+```bash
+docker compose up
+```
+
+### API Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/api/reconstruct` | Reconstruct frames from events (E2VID or FireNet) |
+| `POST` | `/api/event_preview` | Render raw event frames without a model |
+| `POST` | `/api/full_job` | Run both reconstruction and event preview in parallel |
+| `GET`  | `/api/status/{job_id}` | Poll job progress |
+| `GET`  | `/api/video/{job_id}` | Download finished MP4 |
+| `GET`  | `/api/frame/{job_id}/{index}` | Stream individual frames during inference |
+
+**`POST /api/reconstruct` form fields:**
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `file` | `.npy` | required | Event array `(N, 4)` — columns `[t, x, y, p]` |
+| `model` | string | `e2vid` | `e2vid` or `firenet` |
+| `events_per_frame` | int | `0` | Events per output frame; `0` = auto (`0.35 × W × H`) |
+| `coord_file` | text | optional | `coordinates.txt` for ground-truth bbox overlay |
+
+**Coordinate file format** (one bbox per line):
+```
+13.533198: 1245.77, 410.62, 1281.63, 462.98, 1, Betafpv air75
+```
+
+---
+
+## Evaluation
+
+After reconstruction, compare E2VID vs FireNet using YOLOv8n as a frozen baseline detector:
+
+```bash
+python evaluation/compare.py \
+    --fred_root      data/FRED \
+    --e2vid_frames   <path/to/e2vid/output> \
+    --firenet_frames <path/to/firenet/output>
+```
+
+Sample output:
+
+```
+==============================================================
+  FRED Detection Comparison
+==============================================================
+Method                               mAP@0.5     mAP@0.5:0.95    Time (s)
+-----------------------------------  ----------  --------------  ----------
+E2VID → YOLOv8 (COCO)               0.XXXX      0.XXXX          XX.X
+FireNet → YOLOv8 (COCO)             0.XXXX      0.XXXX          XX.X
+==============================================================
+```
+
+The mAP difference between rows reflects purely reconstruction quality — no detector fine-tuning is involved.
+
+---
+
+## Project Structure
+
+```
+AMI-KK/
+├── app/
+│   ├── server.py                    # FastAPI app (port 5000)
+│   └── static/
+│       └── index.html               # Single-page frontend
+├── data/
+│   └── FRED/                        # Mount dataset here
+│       ├── train/
+│       └── test/
+├── evaluation/
+│   ├── compare.py                   # E2VID vs FireNet mAP table
+│   └── detect_on_frames.py          # YOLOv8 inference + mAP on reconstructed frames
+├── notebooks/
+│   └── e2vid_colab.ipynb            # Colab notebook for E2VID experiments
+├── preprocessing/
+│   ├── dataset.py                   # FREDDataset (PyTorch)
+│   └── event_processor.py           # events → voxel grid / event frame
+├── reconstruct/
+│   ├── e2vid/                       # E2VID (rpg_e2vid integration)
+│   │   ├── model/                   # Network definition
+│   │   ├── utils/                   # Event loading, voxel grid, frame I/O
+│   │   ├── pretrained/              # E2VID_lightweight.pth.tar
+│   │   ├── image_reconstructor.py
+│   │   └── run_reconstruction.py
+│   └── firenet/                     # FireNet
+│       ├── model/                   # Network definition
+│       ├── utils/                   # Shared utilities
+│       ├── pretrained/              # firenet_1000.pth.tar
+│       ├── image_reconstructor.py
+│       ├── run_reconstruction.py
+│       └── run_reconstruction_npy.py  # .npy-native entry point (used by server)
+├── scripts/
+│   ├── convert_events_to_npy.py    # Convert event formats to plain .npy
+│   └── download_data.sh            # FRED dataset download
+├── Dockerfile
+├── docker-compose.yml
+└── requirements.txt
+```
+
+---
+
+## Requirements
+
+| Component | Version |
+|-----------|---------|
+| Python | 3.10+ |
+| PyTorch | 2.0+ |
+| CUDA | 11.8+ (optional — CPU fallback available) |
+| Docker + Compose | 24+ |
+
+Install Python dependencies:
+
+```bash
 pip install -r requirements.txt
-
-# 2. Expose the FRED dataset (no copies on disk).
-mklink /J "data\raw\FRED" "<path-to-your-fred-data>"
-
-# 3. (Optional, only for re-training) Build the Ultralytics dataset.
-python scripts/build_dataset.py --modality event --train 0 1 2 4 6 7 8 10 13 14 15 --val 3 5 9 11 12 --test-split
-
-# 4. Launch the web app at http://127.0.0.1:8000
-.\.venv\Scripts\python.exe app/webapp.py
-```
-
-The web app auto-detects GPU and falls back to CPU. ffmpeg must be on `PATH`
-for the browser-playable H.264 re-encoding step. On Windows you can install
-it with WinGet: `winget install Gyan.FFmpeg`.
-
----
-
-## Repository layout
-
-```
-.
-├── app/                          # FastAPI web app (UI + playback)
-├── configs/                      # YAML configs for training
-├── data/                         # FRED dataset (gitignored)
-├── docs/                         # Plan, architecture, results, demo inputs
-│   ├── demo_inputs/              # RGB.mp4 + Event.mp4 sync pairs for the demo
-│   └── results/                  # JSON dumps from each evaluation run
-├── runs/detect/                  # Training outputs and trained model weights
-├── scripts/                      # Dataset build, paired video make, demo, eval
-├── src/
-│   ├── data/                     # FRED loader + timestamp-sync helpers
-│   ├── models/                   # BaselineDetector + LateFusionDetector
-│   ├── reconstruction/           # E2VID + second method (Phase 5: pending)
-│   ├── training/                 # train / evaluate / evaluate_fusion
-│   └── utils/                    # visualize + video_encoder (ffmpeg helpers)
-└── tests/
+# PyTorch with CUDA (adjust cu121 as needed):
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 ```
 
 ---
 
-## Phase status
+## License
 
-| Phase | Status |
-|-------|--------|
-| 1: Foundation (repo, deps, baseline scaffold) | done |
-| 2: RGB baseline trained | done (0.081 test mAP@0.5) |
-| 3: Mid-term presentation prep | done |
-| 4: Event-only + Late Fusion + interactive web UI | **done** (0.750 / 0.703 test mAP) |
-| 5: Event reconstruction comparison (E2VID + 2nd method) | pending |
-| Final delivery: Docker container + report | Docker done, report in progress |
-NOTE: RGB model and Event model should be trained on total dataset, at present i did only with 16zip files, so still we are pending on getting perfect models and also another method for comparing the results.
--->please read project description throughly to understand what to do for this project. if time persists please read fred published paper as well, to learn.
+MIT — see `LICENSE`.
 
 ---
 
-## Project context
-
-- **Course:** TUM AMI Block Course 2026
-- **Dataset:** [FRED: Florence RGB-Event Drone Dataset](https://miccunifi.github.io/FRED/) ([paper](https://arxiv.org/pdf/2506.05163))
-- **Deliverable dates:** mid-term 2026-05-28, final presentation 2026-07-09,
-  final report + software 2026-07-16
-
----
-
-## For teammates joining the project
-
-Read these in order:
-
-1. [`docs/project_plan.md`](docs/project_plan.md) for the phase plan and exit criteria
-2. [`docs/architecture.md`](docs/architecture.md) for the system diagram and data flow
-3. [`docs/data_format.md`](docs/data_format.md) for the FRED layout and webapp input spec
-4. [`docs/results.md`](docs/results.md) for all training runs and final numbers
-5. [`CONTRIBUTING.md`](CONTRIBUTING.md) for local setup and contribution flow
+*AMI 2026 · Hybrid Vision Project*

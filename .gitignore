@@ -23,16 +23,21 @@ dist/
 *.swp
 .DS_Store
 Thumbs.db
-
 # Project data — never commit FRED dataset itself
+data/FRED/
 data/raw/
 data/processed/
 data/external/
+
+# Local cache files (large numpy arrays generated at runtime)
+cache/
 *.hdf5
 *.h5
 *.zip
 *.npy
 *.npz
+CLAUDE.md
+
 
 # Block video/weight files by default…
 *.mp4
